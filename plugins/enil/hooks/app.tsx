@@ -1623,11 +1623,11 @@ function drawLogin(st: S, g: Grid, t: Theme, slots: Slot[], media: (k: string) =
             : [[[l.error || '還沒登入', { fg: t.warning }]], [['Enter', { b: true }], [' 產生登入用的 QR（會讓 daemon 那台登入；別台的 enil 會被踢掉）']]]
   let y = ii.y
   for (const line of lines) {
-    // 長網址要折行。
+    // 長網址要折行，而且要整條都在：畫不出圖的時候只剩它能用。
     const chars: [string, Sty][] = []
     for (const [text, sty] of line) for (const ch of graphemes(text)) chars.push([ch, sty ?? {}])
     for (const row of wrap(chars, Math.max(1, ii.w))) {
-      if (y >= ii.y + 4) break
+      if (y >= ii.y + ii.h) break
       let x = ii.x
       for (const [ch, sty] of row) x = g.put(x, y, ch, sty)
       y += 1
@@ -1636,7 +1636,8 @@ function drawLogin(st: S, g: Grid, t: Theme, slots: Slot[], media: (k: string) =
   if (l.status === 'qr' && l.qrPng) {
     const key = `${l.qrPng}@600`
     const d = media(key)
-    const rest: Rect = { x: ii.x, y: ii.y + 4, w: ii.w, h: Math.max(0, ii.h - 4) }
+    const top = Math.max(y, ii.y + 4)
+    const rest: Rect = { x: ii.x, y: top, w: ii.w, h: Math.max(0, ii.y + ii.h - top) }
     if (d && d[0] > 0 && rest.h > 2) {
       const side = Math.min(rest.h, Math.floor(rest.w / 2))
       const r: Rect = { x: rest.x + Math.floor((rest.w - side * 2) / 2), y: rest.y, w: side * 2, h: side }

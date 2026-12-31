@@ -137,6 +137,10 @@ claude plugin test plugins/enil      # 測試用假的 daemon，不會連到 LIN
 
 ## 更新紀錄
 
+### 0.3.2
+
+- 登入畫面的網址整條都會顯示。以前最多畫三列，視窗窄的時候 `secret=` 後面會被切掉，照著做出來的 QR 掃了沒用。
+
 ### 0.3.1
 
 - 主題選單不再重複：Omarchy 主題用原本的名字（Tokyo Night，不是「Omarchy · Tokyo Night」）；內建主題跟 Omarchy 主題是同一個的（Tokyo Night、Catppuccin Mocha、Gruvbox Dark…）只留 Omarchy 那份，全部照字母排。之前存著的選擇會換成對應的那個。

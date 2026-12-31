@@ -28,7 +28,7 @@ const ARCHIVE = [
 
 type Daemon = { calls: Record<string, unknown>[]; writes: Record<string, string> }
 
-type Setup = { login?: string; push?: unknown[]; avatars?: boolean }
+type Setup = { login?: string; url?: string; push?: unknown[]; avatars?: boolean }
 
 const PNG1 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
 
@@ -56,7 +56,7 @@ function daemon(on: On, setup: Setup = {}): Daemon {
     switch (req.cmd) {
       case 'state':
         return setup.login && setup.login !== 'ok'
-          ? ok({ me: null, login: { status: setup.login, error: '這台的登入已被取消' }, chats: [], vip: [] })
+          ? ok({ me: null, login: { status: setup.login, url: setup.url, error: '這台的登入已被取消' }, chats: [], vip: [] })
           : ok({ me: { mid: 'uME', displayName: '我' }, login: { status: 'ok' }, chats, vip: [] })
       case 'chats':
         return ok(chats)
@@ -281,6 +281,17 @@ test('signed out: the login screen asks the daemon for a QR on Enter', { options
   expect(await text()).toContain('這台的登入已被取消')
   await keys('return')
   expect(await until(() => d.calls.some(c => c.cmd === 'login'))).toBe(true)
+})
+
+test('the login URL is shown to its end, also in a narrow pane', { options: { images: 'off' }, timeoutMs: 20000 }, async ($, on) => {
+  const url = `https://line.me/R/au/q/${'A'.repeat(43)}?secret=${'b'.repeat(43)}%3D&e2eeVersion=1`
+  const { text, until } = await boot($, on, { login: 'qr', url, columns: 46 })
+  await until(async () => (await text()).includes('登入 LINE'))
+  expect(await text()).toContain('用手機的 LINE 掃這個 QR')
+  // 折行會把網址切開：把畫出來的字接回去再比。
+  const drawn = (await text()).replace(/[^A-Za-z0-9:/?=&%.]/g, '')
+  expect(drawn).toContain('eeVersion=1')
+  expect(drawn.split('b').length - 1).toBeGreaterThanOrEqual(43)
 })
 
 test('a narrow pane shows one column at a time', { options: { images: 'off' }, timeoutMs: 20000 }, async ($, on) => {
